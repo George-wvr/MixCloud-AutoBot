@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 26/12/2025
+# File Last Updated 27/12/2025
 # By: George Weaver
 #
 # For more information see:
@@ -25,31 +25,44 @@ from utilities import *
 def setup_folders():
     try:
         #Variables
-        current_dir = os.getcwd()
+        installed_dir = installed_dir()
 
         # Constants
-        show_folder = current_dir + "/Shows"
-        media_folder = current_dir + "/Media"
+        show_folder = installed_dir + "/Shows"
+        media_folder = installed_dir + "/Media"
+        active_queue_folder = installed_dir +"/Queues/Active"
+        inactive_queue_folder = installed_dir +"/Queues/Inactive"
 
         #Checking folder presence and creating missing folders
         show_path = os.access(show_folder, os.F_OK)
         media_path = os.access(media_folder, os.F_OK)
+        a_queue_path = os.access(active_queue_folder, os.F_OK)
+        i_queue_path = os.access(inactive_queue_folder, os.F_OK)
 
         if show_path == False:
             os.mkdir(show_folder)
+
         if media_path == False:
             os.mkdir(media_folder)
+
+        if a_queue_path == False:
+            os.mkdir(active_queue_folder)
+            
+        if i_queue_path == False:
+            os.mkdir(inactive_queue_folder)
         
         return True
     except:
 
         return False
 
-def get_auth_code():
+def auth_pres():
     try:
-        os.chdir(installed_dir())
-        f = open("authCode.txt", "r")
-        code = f.readline()
-        return(code)
+        pres = get_auth_code()
+        if pres != False:
+            return True
+        else:
+            return False
+        
     except:
         return False

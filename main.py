@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 26/12/2025
+# File Last Updated 27/12/2025
 # By: George Weaver
 #
 # For more information see:
@@ -21,7 +21,6 @@
 import os
 from setup import setup_folders, get_auth_code
 from APICalls import upload_show
-from test_get_records import get_record
 from utilities import *
 
 # Constants

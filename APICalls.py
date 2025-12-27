@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 26/12/2025
+# File Last Updated 27/12/2025
 # By: George Weaver
 #
 # For more information see:
@@ -20,8 +20,6 @@
 # Library Import
 import requests
 import os
-from setup import get_auth_code
-from test_get_records import get_record
 from utilities import *
 
 # Constants
