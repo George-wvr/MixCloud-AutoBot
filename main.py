@@ -61,4 +61,8 @@ for show in shows:
             configuration = record
 
     print(show, "," , configuration)
-    upload_show(show, configuration )
+    if configuration != "":
+        print("Uploading")
+        upload_show(show, configuration)
+    else:
+        print("Not Uploading")

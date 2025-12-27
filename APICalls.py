@@ -39,14 +39,13 @@ def upload_show(audio_file_name, config_record_name):
 
 
     url = "https://api.mixcloud.com/upload/?access_token=" + auth_code
-    upload_params = {"name": upload_config["name"]}
+    upload_params = {"name": upload_config["name"], "unlisted": upload_config["unlisted"]}
     os.chdir(installed_dir())
     upload_files = {"mp3": open(show_path, "rb"), "picture":open(art_path, "rb")}
     
-
-    request = requests.post(url, data = upload_params, files=upload_files)
-    print(request.text)
-
+    if upload_config["okToUpload"] == "True":
+        request = requests.post(url, data = upload_params, files=upload_files)
+        print(request.text)
 
     print(upload_files)
     print(upload_params)
