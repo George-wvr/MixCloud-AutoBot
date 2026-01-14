@@ -19,13 +19,14 @@
 
 # Library Import
 import os
+import utilities
 from utilities import *
 
 
 def setup_folders():
     try:
         #Variables
-        installed_dir = installed_dir()
+        installed_dir = utilities.installed_dir()
 
         # Constants
         show_folder = installed_dir + "/Shows"
@@ -66,3 +67,5 @@ def auth_pres():
         
     except:
         return False
+
+print(setup_folders())
