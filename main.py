@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 11/01/2026
+# File Last Updated 14/01/2026
 # By: George Weaver
 #
 # For more information see:
@@ -24,6 +24,8 @@ from tkinter import ttk
 from setup import setup_folders, get_auth_code
 from APICalls import upload_show
 from utilities import *
+import paths
+from pathlib import Path
 
 # Constants
 
