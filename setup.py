@@ -18,41 +18,31 @@
 #
 
 # Library Import
-import os
-import utilities
 from utilities import *
+import paths
+from pathlib import Path
 
-
+# Check for and create required folders
 def setup_folders():
     try:
-        #Variables
-        installed_dir = utilities.installed_dir()
 
-        # Constants
-        show_folder = installed_dir + "/Shows"
-        media_folder = installed_dir + "/Media"
-        active_queue_folder = installed_dir +"/Queues/Active"
-        inactive_queue_folder = installed_dir +"/Queues/Inactive"
-
-        #Checking folder presence and creating missing folders
-        show_path = os.access(show_folder, os.F_OK)
-        media_path = os.access(media_folder, os.F_OK)
-        a_queue_path = os.access(active_queue_folder, os.F_OK)
-        i_queue_path = os.access(inactive_queue_folder, os.F_OK)
-
-        if show_path == False:
-            os.mkdir(show_folder)
-
-        if media_path == False:
-            os.mkdir(media_folder)
-
-        if a_queue_path == False:
-            os.mkdir(active_queue_folder)
-            
-        if i_queue_path == False:
-            os.mkdir(inactive_queue_folder)
+        # Required Directories
+        requrired_dirs: list[Path] = [
+            paths.MEDIA_DIR,
+            paths.SHOWS_DIR,
+            paths.ART_DIR,
+            paths.CONFIG_DIR,
+            paths.QUEUE_DIR,
+            paths.ACTIVE_QUEUE_DIR,
+            paths.INACTIVE_QUEUE_DIR
+        ]
+        
+        for directory in requrired_dirs:
+            if not directory.exists():
+                directory.mkdir(parents=True, exist_ok=True)
         
         return True
+    
     except:
 
         return False
@@ -67,5 +57,3 @@ def auth_pres():
         
     except:
         return False
-
-print(setup_folders())
