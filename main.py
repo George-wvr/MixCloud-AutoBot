@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 26/12/2025
+# File Last Updated 11/01/2026
 # By: George Weaver
 #
 # For more information see:
@@ -19,9 +19,10 @@
 
 # Library Import
 import os
+import tkinter as tk
+from tkinter import ttk
 from setup import setup_folders, get_auth_code
 from APICalls import upload_show
-from test_get_records import get_record
 from utilities import *
 
 # Constants
@@ -29,40 +30,127 @@ from utilities import *
 # Variables
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Pre Load Checks ~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-# Check that the file structure is configured
-folder_setup = setup_folders()
-if folder_setup == False:
-    print("Failed to confirm or create required folders")
-
-# Check for a present Authorisation code
-authcode = get_auth_code()
-if authcode == False:
-    print("Failed to read authorisation code")
-
-
-
-# Get list of files to upload
-os.chdir("Shows")
-shows = os.listdir()
-
-for show in shows:
-    configuration = ""
-    #Compare file against config regular expressions
-    os.chdir(installed_dir())
-    os.chdir("TestRecords")
-    records = os.listdir()
-
-    for record in records:
-        config = get_record(record)
-        regEx = config["regEx"]
-
-        if regEx in show:
-            configuration = record
-
-    print(show, "," , configuration)
-    if configuration != "":
-        print("Uploading")
-        upload_show(show, configuration)
+def app_setup():
+    progress["value"] = 25
+    folder_setup = setup_folders()
+    if folder_setup == False:
+        alert.config(text = "Failed to confirm or create required folders")
     else:
-        print("Not Uploading")
+        progress["value"] = 50
+
+    authcode = get_auth_code()
+    if authcode == False:
+        alert.config(text = "Failed to read authorisation code")
+    else:
+        progress["value"] = 100
+        root.destroy()
+
+#Setup GUI
+root = tk.Tk()
+root.title("Mixcloud Auto Upload Startup")
+root.geometry("400x100")
+
+progress = ttk.Progressbar(root, orient="horizontal", length=300, mode="determinate")
+progress.pack(pady=20)
+alert = ttk.Label(root)
+alert.pack()
+tk.Button(root, text="Quit", command=root.destroy).pack()
+
+
+root.after_idle(app_setup)
+root.mainloop()
+
+
+def manual_upload():
+    # Get list of files to upload
+    os.chdir(installed_dir())
+    os.chdir("Shows")
+    shows = os.listdir()
+
+    for show in shows:
+        configuration = ""
+        #Compare file against config regular expressions
+        os.chdir(installed_dir())
+        os.chdir("TestRecords")
+        records = os.listdir()
+
+        for record in records:
+            config = get_record(record)
+            regEx = config["regEx"]
+
+            if regEx in show:
+                configuration = record
+
+        print(show, "," , configuration)
+        if configuration != "":
+            print("Uploading")
+            #upload_show(show, configuration)
+        else:
+            print("Not Uploading")
+
+def fill_files():
+    os.chdir(installed_dir())
+    os.chdir("Shows")
+    files = os.listdir()
+    for file in files:
+        file_list.insert(tk.END, file)
+        print(file)
+
+
+# Main Application GUI
+root = tk.Tk()
+root.title("Mixcloud Auto Upload")
+root.geometry("400x600")
+
+#Top Menu
+menu = tk.Menu(root)
+root.config(menu=menu)
+filemenu = tk.Menu(menu)
+menu.add_cascade(label='File', menu=filemenu)
+filemenu.add_command(label='Help')
+filemenu.add_separator()
+filemenu.add_command(label='Exit', command=root.quit)
+helpmenu = tk.Menu(menu)
+menu.add_command(label='Settings')
+menu.add_command(label='Account')
+
+#Top Bar
+top_bar = tk.Frame(root, width=400, height=100, bg="lightgrey")
+top_bar.pack(padx=10, pady=10, fill="x")
+top_bar.pack_propagate(False)
+
+activate_upload_btn = tk.Button(top_bar, text="Activate Automatic Uploads")
+top_bar.grid_columnconfigure(0, weight=1)
+top_bar.grid_columnconfigure(1, weight=1)
+activate_upload_btn.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+
+
+#Options Button
+options_bar = tk.Frame(root, width=400, height=100, bg="lightgrey")
+options_bar.pack(padx=10, pady=10, fill="x")
+options_bar.pack_propagate(False)
+
+config_btn = tk.Button(options_bar, text="Manage Configurations")
+manual_upload_btn = tk.Button(options_bar, text="Upload all files now", command=manual_upload)
+add_files_manually_btn = tk.Button(options_bar, text="Add files manually")
+
+options_bar.grid_columnconfigure(0, weight=1)
+options_bar.grid_columnconfigure(1, weight=1)
+
+config_btn.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+manual_upload_btn.grid(row=0, column=1, padx=5, pady=5, sticky="ew")
+add_files_manually_btn.grid(row=2, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
+
+#Queue
+queue_frame = tk.Frame(root, width=400, height=100, bg="lightgrey")
+queue_frame.pack(padx=10, pady=10, fill="x")
+queue_frame.pack_propagate(False)
+
+queue_label = tk.Label(queue_frame, text="Upload Queue")
+
+queue_frame.grid_columnconfigure(0, weight=1)
+queue_frame.grid_columnconfigure(1, weight=1)
+
+queue_label.grid(row=0, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
+
+root.mainloop()
