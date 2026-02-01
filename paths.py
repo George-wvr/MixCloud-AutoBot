@@ -2,11 +2,11 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 14/01/2026
+# File Last Updated 01/02/2026
 # By: George Weaver
 #
 # For more information see:
-#  * https://george-weaver.odoo.com/
+#  * https://georgeweaver.uk/
 #  * https://github.com/George-wvr
 #
 # AI Statement
@@ -33,6 +33,7 @@ MEDIA_DIR = APP_DIR / "Media"
 SHOWS_DIR = MEDIA_DIR / "Shows"
 ART_DIR = MEDIA_DIR / "Artwork"
 CONFIG_DIR = APP_DIR / "Config"
+SHOW_CONFIG_DIR = CONFIG_DIR / "showConfig"
 QUEUE_DIR = APP_DIR / "Queue"
 ACTIVE_QUEUE_DIR = QUEUE_DIR / "Active"
 INACTIVE_QUEUE_DIR = QUEUE_DIR / "Inactive" 

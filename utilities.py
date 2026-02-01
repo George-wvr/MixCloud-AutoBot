@@ -2,11 +2,11 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 14/01/2026
+# File Last Updated 01/02/2026
 # By: George Weaver
 #
 # For more information see:
-#  * https://george-weaver.odoo.com/
+#  * https://georgeweaver.uk/
 #  * https://github.com/George-wvr
 #
 # AI Statement
@@ -41,8 +41,7 @@ def get_auth_code():
 # File Handeling
 
 def get_record(record_name):
-    record_path = paths.CONFIG_DIR / record_name
-    print(record_path)
+    record_path = paths.SHOW_CONFIG_DIR / record_name
 
     record = open(record_path, "r")
     config = json.load(record)
