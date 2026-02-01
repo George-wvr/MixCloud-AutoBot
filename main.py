@@ -2,11 +2,11 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 11/01/2026
+# File Last Updated 01/02/2026
 # By: George Weaver
 #
 # For more information see:
-#  * https://george-weaver.odoo.com/
+#  * https://georgeweaver.uk/
 #  * https://github.com/George-wvr
 #
 # AI Statement
@@ -24,6 +24,8 @@ from tkinter import ttk
 from setup import setup_folders, get_auth_code
 from APICalls import upload_show
 from utilities import *
+import paths
+from pathlib import Path
 
 # Constants
 
@@ -62,40 +64,36 @@ root.mainloop()
 
 
 def manual_upload():
-    # Get list of files to upload
-    os.chdir(installed_dir())
-    os.chdir("Shows")
-    shows = os.listdir()
+    shows_dir = paths.SHOWS_DIR 
+    record_configs_dir = paths.SHOW_CONFIG_DIR   
 
-    for show in shows:
-        configuration = ""
-        #Compare file against config regular expressions
-        os.chdir(installed_dir())
-        os.chdir("TestRecords")
-        records = os.listdir()
+    # Get all show files (audio only)
+    show_files = [f for f in os.listdir(shows_dir) if os.path.isfile(os.path.join(shows_dir, f)) and f.lower().endswith(('.mp3'))]
 
-        for record in records:
-            config = get_record(record)
-            regEx = config["regEx"]
+    # Load all Config Records regEX
+    config_records = {}
+    for record_file in record_configs_dir.iterdir():
+        if record_file.is_file() and record_file.suffix == ".txt":
+            config = get_record(record_file.name)
+            if config:
+                config_records[record_file.name] = config["regEx"]
 
-            if regEx in show:
-                configuration = record
 
-        print(show, "," , configuration)
-        if configuration != "":
-            print("Uploading")
-            #upload_show(show, configuration)
+    print("Config Records:", config_records)   
+
+    # Iterate through show files and match with config records
+    for show in show_files:
+        matched_config = None
+        for config in config_records:
+            if config_records[config] in show:
+                matched_config = config
+                break
+
+        if matched_config:
+            print(f"Uploading {show} with config {matched_config}")
+            upload_show(show, matched_config)
         else:
-            print("Not Uploading")
-
-def fill_files():
-    os.chdir(installed_dir())
-    os.chdir("Shows")
-    files = os.listdir()
-    for file in files:
-        file_list.insert(tk.END, file)
-        print(file)
-
+            print(f"No matching config found for {show}, skipping upload.")
 
 # Main Application GUI
 root = tk.Tk()
