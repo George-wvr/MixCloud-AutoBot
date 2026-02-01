@@ -47,3 +47,18 @@ def get_record(record_name):
     config = json.load(record)
 
     return config
+
+# Track Name Formatter
+def format_track_name(file_name, name_from_config):
+    show_name = name_from_config
+    if "[DATE]" in name_from_config:
+        year = file_name[2:4]
+        month = file_name[4:6]
+        day = file_name[6:8]
+        date_str = f"{day}/{month}/{year}"
+        show_name = show_name.replace("[DATE]", date_str)
+
+    return show_name
+
+
+
