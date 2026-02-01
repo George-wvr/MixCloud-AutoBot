@@ -1,63 +1,70 @@
-# MixCloud Auto Uploader
+# MixCloud AutoBot
 
-> **Note:** Project is in early development — functionality and features are still being built.
+**Automate and bulk-upload your shows to MixCloud with ease!**
 
-MixCloud Auto Uploader is a Python-based tool designed to automate the upload of audio shows and tracks to Mixcloud. It is primarily aimed at radio stations, but DJs and other content creators may also find it useful. The application allows multiple audio files in a folder to be uploaded along with metadata (title and artwork) defined in configuration files.
-
-Currently, the tool is focused on **local automation**, with minimal dependencies and no external servers required.
+MixCloud AutoBot is a Python tool designed to simplify the process of uploading shows to MixCloud. It automatically sets metadata (name, image, details) based on filename patterns, supports bulk uploads, and allows for scheduled uploads through a queue system.
 
 ---
 
-## Features (Current)
-
-- Upload multiple audio files from a folder to Mixcloud
-- Match each audio file with a configuration record (currently a `.txt` file) to assign:
-  - Show or track name
-  - Associated image/artwork
-- Basic handling of multiple files in a folder
+## ⚠️ **Early Stage Notice**
+This project is in **active development** and not all planned features are implemented yet. Expect bugs, missing functionality, and frequent updates. Contributions and feedback are welcome!
 
 ---
 
-## Planned Features
+## 🔧 **Features**
 
-- Graphical User Interface (Tkinter-based) for easier setup and monitoring
-- Guided authentication flow for Mixcloud accounts
-- Replace `.txt` configuration files with a **SQLite database** for better persistence and reliability
-- Upload queue to enforce correct sequential order of shows
-- Optional upload delays to control timing between shows
-- Enhanced logging and error handling
-- Extensibility for additional platforms or accounts in the future
+### **Currently Implemented**
+- **Metadata Automation**: Set show metadata (name, image, details) using regex patterns in filenames.
+- **Date Handling**: Extract and format dates from filenames (e.g., `yyyymmdd` → `dd/mm/yy`).
+- **Bulk Uploads**: Upload multiple shows at once.
 
----
-
-## Installation
-
-This project is in early development. Currently, the only dependency is:
-
-```bash
-pip install requests
-```
-Additional dependencies will be added as new features are implemented.
+### **Planned Features**
+- Guided process for obtaining an Auth Code from Mixcloud
+- Folder Monitoring: Automatically upload new files added to a monitored folder.
+- Queue System: Schedule uploads to avoid MixCloud processing conflicts.
+- Improved GUI for easier control and configuration.
+- Packaged executable.
+- Improved scheduling and error handling.
 
 ---
 
-## Usage
+## 🛠️ **Installation & Setup**
 
-1. Place audio files in the folder "Shows".
-2. Create configuration records (.txt files) specifying:
-  - Show/track name
-  - Associated artwork
-3. Run the script to upload files to Mixcloud according to the configuration.
+### **Prerequisites**
+- Python 3.8+
+- MixCloud API `authcode` (required to connect your account)
+- Required libraries: `requests`
 
-(A GUI and guided workflow will be added in future versions.)
+### **Installation**
+- Clone the Repository
+- Please reach out to obtain the Auth Code from me as this needs to be setup per account.
+  - An automated process is in development.
+ 
+### **Setup**
+Please see the guide on my website for the full guide on how to setup the tool and configuration records: [George Weaver](https://georgeweaver.uk)
 
 ---
 
-## Contributing
+## 🚀 **Usage**
+### **Filename Format**
+To take advantage of the ability to automatically place the date into the showname the first 8 characters of the filename must be the date in `yyyymmdd` format.
+- Example: `20260201_MyShow.mp3`
+Then within the configuration record use `[DATE]` to place the formatted date within the name.
+- Formatted dates are given in the format `dd/mm/yy`
 
-Contributions are welcome! Since this project is in early development, the main ways to contribute right now include:
-- Testing and reporting issues
-- Improving file configuration handling
-- Suggestions for queue and scheduling logic
+---
 
-Please follow standard GitHub pull request practices.
+## 🤝 **Contributing**
+Contributions are welcome! Here’s how you can help:
+- Report bugs or suggest features by opening an [issue](https://github.com/George-wvr/MixCloud-AutoBot/issues).
+- Submit pull requests for bug fixes or new features.
+- Test the tool and provide feedback.
+
+---
+
+## 📧 **Contact**
+For questions or feedback, please open a GitHub issue or reach out.
+
+---
+
+**Happy uploading!** 🎶
