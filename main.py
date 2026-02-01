@@ -78,9 +78,6 @@ def manual_upload():
             if config:
                 config_records[record_file.name] = config["regEx"]
 
-
-    print("Config Records:", config_records)   
-
     # Iterate through show files and match with config records
     for show in show_files:
         matched_config = None

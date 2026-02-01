@@ -21,7 +21,7 @@
 from pathlib import Path
 import requests
 import paths
-from utilities import get_auth_code, get_record
+from utilities import get_auth_code, get_record, format_track_name
 
 # Constants
 upload_url = "https://api.mixcloud.com/upload/?access_token="
@@ -38,7 +38,7 @@ def upload_show(audio_file_name, config_record_name):
         if not upload_config:
             print("No Upload Config Found")
             return False
-        
+
         #Absolute Paths 
         show_path = paths.SHOWS_DIR / audio_file_name
         art_path = paths.ART_DIR / upload_config["picture"]
@@ -56,7 +56,7 @@ def upload_show(audio_file_name, config_record_name):
         
         #Parameters
         upload_params = {
-            "name": upload_config["name"],
+            "name": format_track_name(audio_file_name, upload_config["name"]),
             "unlisted": upload_config["unlisted"]
         }
 
