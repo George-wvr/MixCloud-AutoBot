@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 01/02/2026
+# File Last Updated 04/02/2026
 # By: George Weaver
 #
 # For more information see:
@@ -26,6 +26,7 @@ from APICalls import upload_show
 from utilities import *
 import paths
 from pathlib import Path
+import queues
 
 # Constants
 
@@ -87,8 +88,9 @@ def manual_upload():
                 break
 
         if matched_config:
-            print(f"Uploading {show} with config {matched_config}")
-            upload_show(show, matched_config)
+            print(f"Adding {show} to queue with config {matched_config}")
+            queues.create_queue_item(show, matched_config)
+            #upload_show(show, matched_config)
         else:
             print(f"No matching config found for {show}, skipping upload.")
 

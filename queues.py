@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 03/02/2026
 #
-# File Last Updated 03/02/2026
+# File Last Updated 04/02/2026
 # By: George Weaver
 #
 # For more information see:
@@ -21,6 +21,8 @@ import paths
 import json
 import time
 import utilities
+import threading
+import APICalls
 
 # Get all queue items
 def get_all_queue_items():
@@ -127,3 +129,45 @@ def activate_queue_item(item_name):
         return True
     except FileNotFoundError:
         return False
+    
+
+# Update a queue item's scheduled time
+def update_next_upload_time():
+    cur_time = time.time()
+    utilities.update_app_config("last_upload", cur_time)
+    next_upload = cur_time + (int(utilities.get_app_config()["uploadDelay"]) * 60)
+    update_queue_item(get_all_queue_items()[0], "time", next_upload)
+    
+
+def update_queue_item(item, param, value):
+    config = read_queue_item(item)  
+    if config == False:
+        return False
+    else:
+        config[param] = value
+        item_path = paths.ACTIVE_QUEUE_DIR / item
+        with item_path.open("w") as f:
+            json.dump(config, f)
+        return True
+
+
+# Queue Handler
+def queue_handler():
+    while True:
+        print("Automatic Queue Handler Running...")
+        queue_items = get_all_queue_items()
+        cur_time = time.mktime(time.localtime())
+
+        if queue_items:
+            next_item = read_queue_item(queue_items[0])
+            if next_item["time"] < cur_time:
+                APICalls.upload_show(next_item["file"],next_item["config"], queue_items[0])
+            else:
+                print("Waiting for scheduled upload time.")
+        else:
+            print("No items in queue.")
+        time.sleep(60)  # Check every minute
+
+# Start the queue handler in a separate thread
+queue_thread = threading.Thread(target=queue_handler, daemon=True)
+queue_thread.start()

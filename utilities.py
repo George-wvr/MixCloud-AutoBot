@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 01/02/2026
+# File Last Updated 04/02/2026
 # By: George Weaver
 #
 # For more information see:
@@ -38,6 +38,16 @@ def get_auth_code():
     else:
         return config.get("AuthCode", False)
     
+def update_app_config(param, value):
+    config = get_app_config()
+    if config == False:
+        return False
+    else:
+        config[param] = value
+        with paths.APP_SETTINGS_FILE.open("w") as f:
+            json.dump(config, f)
+        return True
+    
 # File Handeling
 
 def get_record(record_name):
@@ -59,6 +69,3 @@ def format_track_name(file_name, name_from_config):
         show_name = show_name.replace("[DATE]", date_str)
 
     return show_name
-
-
-
