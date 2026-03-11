@@ -1,0 +1,1 @@
+{"file": "20251227-10-0186-!Test!.mp3", "config": "0000 Test Upload.txt", "time": 1770248142.0, "status": "Pending Upload"}

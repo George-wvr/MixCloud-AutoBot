@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 01/02/2026
+# File Last Updated 04/02/2026
 # By: George Weaver
 #
 # For more information see:
@@ -22,21 +22,24 @@ from pathlib import Path
 import requests
 import paths
 from utilities import get_auth_code, get_record, format_track_name
+import queues
 
 # Constants
 upload_url = "https://api.mixcloud.com/upload/?access_token="
 
 # Upload Show
-def upload_show(audio_file_name, config_record_name):
+def upload_show(audio_file_name, config_record_name, queue_item):
     try:
         auth_code = get_auth_code()
         if not auth_code:
             print("No Auth Code Found")
+            alert_upload_error(queue_item)
             return False
 
         upload_config = get_record(config_record_name)
         if not upload_config:
             print("No Upload Config Found")
+            alert_upload_error(queue_item)
             return False
 
         #Absolute Paths 
@@ -46,12 +49,15 @@ def upload_show(audio_file_name, config_record_name):
         # Checks
         if not show_path.exists():
             print("Audio File Not Found:", show_path)
+            alert_upload_error(queue_item)
             return False
         if not art_path.exists():
             print("Artwork File Not Found:", art_path)
+            alert_upload_error(queue_item)
             return False
         if upload_config["okToUpload"] != "True":
             print("Upload Not Permitted by Config")
+            alert_upload_error(queue_item)
             return False
         
         #Parameters
@@ -75,8 +81,24 @@ def upload_show(audio_file_name, config_record_name):
                 files=upload_files
             )
             #print("Upload Response:", response.text)
-            return True
+
+            if response.status_code == 200:
+                queues.update_queue_item(queue_item, "status", "Uploaded")
+                queues.deactivate_queue_item(queue_item)
+                queues.update_next_upload_time()
+                print("Upload Successful:", audio_file_name)
+                return True
+            
+            else:
+                print("Upload Failed with Status Code:", response.status_code)
+                alert_upload_error(queue_item)
+                return False
         
     except Exception as e:
         print("Error during upload:", str(e))
+        alert_upload_error(queue_item)
         return False
+
+def alert_upload_error(item):
+    print("Upload Error for Queue Item:", item)
+    queues.update_queue_item(item, "status", "Upload Failed")
