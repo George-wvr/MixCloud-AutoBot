@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 01/02/2026
+# File Last Updated 17/03/2026
 # By: George Weaver
 #
 # For more information see:
@@ -21,39 +21,109 @@
 from utilities import *
 import paths
 from pathlib import Path
+import tkinter as tk
+from tkinter import ttk
+
+def center_window(window, width, height):
+    screen_width = window.winfo_screenwidth()
+    screen_height = window.winfo_screenheight()
+    x = (screen_width // 2) - (width // 2)
+    y = (screen_height // 2) - (height // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+# Setup Controler
+def setup_controler(progress, alert, root):
+    progress["value"] = 25
+
+    if ensure_folders() == False:
+        alert.config(text = "Failed to confirm or create required folders")
+    else:
+        progress["value"] = 50
+
+    if auth_pres(root) == False:
+        alert.config(text = "Failed to read authorisation code")
+    else:
+        progress["value"] = 100
+        #root.destroy()
 
 # Check for and create required folders
-def setup_folders():
-    try:
+def ensure_folders():
+    # Required Directories
+    requrired_dirs: list[Path] = [
+        paths.MEDIA_DIR,
+        paths.SHOWS_DIR,
+        paths.ART_DIR,
+        paths.CONFIG_DIR,
+        paths.QUEUE_DIR,
+        paths.ACTIVE_QUEUE_DIR,
+        paths.INACTIVE_QUEUE_DIR
+    ]
 
-        # Required Directories
-        requrired_dirs: list[Path] = [
-            paths.MEDIA_DIR,
-            paths.SHOWS_DIR,
-            paths.ART_DIR,
-            paths.CONFIG_DIR,
-            paths.QUEUE_DIR,
-            paths.ACTIVE_QUEUE_DIR,
-            paths.INACTIVE_QUEUE_DIR
-        ]
-        
+    try:
         for directory in requrired_dirs:
-            if not directory.exists():
-                directory.mkdir(parents=True, exist_ok=True)
-        
+            directory.mkdir(parents=True, exist_ok=True)
         return True
     
     except:
-
         return False
 
-def auth_pres():
+# Check for presence of authorisation code, if not present ask user to input it and save it to the application settings file
+def auth_pres(root):
     try:
-        pres = get_auth_code()
-        if pres != False:
-            return True
-        else:
-            return False
+        config = get_app_config()
+        auth_code = config.get("AuthCode", False)
+
+        while auth_code == False or auth_code == "" or auth_code == None:
+            auth_code = popupmsg(root, "No Auth Code found", "No Auth Code is found. Please enter your Mixcloud API authorisation code:", "Visit georgeweaver.uk for information on how to obtain an auth code.")
+            update_app_config("AuthCode", auth_code)
+        return True
         
     except:
         return False
+    
+# Popup message to take an input
+
+def popupmsg(root, popup_title, message, help_text):
+    popup = tk.Toplevel(root)
+    popup.title(popup_title)
+    center_window(popup, 450, 100)
+
+    label = ttk.Label(popup, text=message)
+    label.pack()
+
+    userInput = tk.StringVar()
+    result = None
+
+    def on_submit():
+        nonlocal result
+        result = userInput.get()
+        popup.destroy()
+
+    input_box = tk.Entry(popup, width=50 , textvariable=userInput)
+    input_box.pack()
+
+    submitButton = ttk.Button(popup, text="Submit", command = on_submit)
+    submitButton.pack()
+
+    popup.grab_set()
+    root.wait_window(popup)
+    return result
+
+#------------- Setup GUI ------------
+def setup_gui():
+    #Setup GUI
+    root = tk.Tk()
+    root.title("Mixcloud Auto Upload Startup")
+    root.geometry("400x100")
+
+    progress = ttk.Progressbar(root, orient="horizontal", length=300, mode="determinate")
+    progress.pack(pady=20)
+    alert = ttk.Label(root)
+    alert.pack()
+    tk.Button(root, text="Quit", command=root.destroy).pack()
+
+
+    root.after(100, lambda: setup_controler(progress, alert, root))
+    root.mainloop()
+
+setup_gui()

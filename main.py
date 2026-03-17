@@ -21,7 +21,7 @@
 import os
 import tkinter as tk
 from tkinter import ttk
-from setup import setup_folders, get_auth_code
+from setup import ensure_folders, get_auth_code
 from APICalls import upload_show
 from utilities import *
 import paths
@@ -35,7 +35,7 @@ import queues
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Pre Load Checks ~~~~~~~~~~~~~~~~~~~~~~~~~~
 def app_setup():
     progress["value"] = 25
-    folder_setup = setup_folders()
+    folder_setup = ensure_folders()
     if folder_setup == False:
         alert.config(text = "Failed to confirm or create required folders")
     else:
@@ -46,7 +46,7 @@ def app_setup():
         alert.config(text = "Failed to read authorisation code")
     else:
         progress["value"] = 100
-        root.destroy()
+        #root.destroy()
 
 #Setup GUI
 root = tk.Tk()
