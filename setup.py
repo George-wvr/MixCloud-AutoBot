@@ -23,6 +23,7 @@ import paths
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
+import APICalls
 
 def center_window(window, width, height):
     screen_width = window.winfo_screenwidth()
@@ -73,9 +74,34 @@ def auth_pres(root):
         config = get_app_config()
         auth_code = config.get("AuthCode", False)
 
-        while auth_code == False or auth_code == "" or auth_code == None:
-            auth_code = popupmsg(root, "No Auth Code found", "No Auth Code is found. Please enter your Mixcloud API authorisation code:", "Visit georgeweaver.uk for information on how to obtain an auth code.")
-            update_app_config("AuthCode", auth_code)
+        valid_auth = False
+
+        if auth_code == False or auth_code == "" or auth_code == None:
+            auth_pres = False   
+        else:
+            auth_pres = True
+
+        while valid_auth == False:  
+            if auth_pres: #If the auth code is present, check if it is valid by making a test API call
+                try:
+                    valid = APICalls.get_user_details()
+                    if not valid:
+                        valid_auth = False
+                        auth_pres = False
+                        print("Auth Code Invalid")
+                    else:
+                        valid_auth = True
+                        print("Auth Code Validated")
+                except:
+                    valid_auth = False
+                    auth_pres = False  
+                    print("Error validating auth code, will prompt for new code")
+        
+            if not auth_pres: #If the auth code is not present or invalid, prompt the user to input it
+                auth_code = popup(root,"input", "No Auth Code found", "No Auth Code is found. Please enter your Mixcloud API authorisation code:", "Visit georgeweaver.uk for information on how to obtain an auth code.")
+                update_app_config("AuthCode", auth_code)
+                auth_pres = True 
+
         return True
         
     except:
@@ -83,7 +109,7 @@ def auth_pres(root):
     
 # Popup message to take an input
 
-def popupmsg(root, popup_title, message, help_text):
+def popup(root, type, popup_title, message, help_text, button_text = "Submit"):
     popup = tk.Toplevel(root)
     popup.title(popup_title)
     center_window(popup, 450, 100)
@@ -99,11 +125,15 @@ def popupmsg(root, popup_title, message, help_text):
         result = userInput.get()
         popup.destroy()
 
-    input_box = tk.Entry(popup, width=50 , textvariable=userInput)
-    input_box.pack()
+    if type == "input": 
+        input_box = tk.Entry(popup, width=50 , textvariable=userInput)
+        input_box.pack()
 
-    submitButton = ttk.Button(popup, text="Submit", command = on_submit)
+    submitButton = ttk.Button(popup, text=button_text, command = on_submit)
     submitButton.pack()
+
+    help_text = ttk.Label(popup, text=help_text)
+    help_text.pack()
 
     popup.grab_set()
     root.wait_window(popup)

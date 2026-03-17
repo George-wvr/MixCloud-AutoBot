@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 04/02/2026
+# File Last Updated 17/03/2026
 # By: George Weaver
 #
 # For more information see:
@@ -26,6 +26,7 @@ import queues
 
 # Constants
 upload_url = "https://api.mixcloud.com/upload/?access_token="
+me_url = "https://api.mixcloud.com/me/?access_token="
 
 # Upload Show
 def upload_show(audio_file_name, config_record_name, queue_item):
@@ -102,3 +103,25 @@ def upload_show(audio_file_name, config_record_name, queue_item):
 def alert_upload_error(item):
     print("Upload Error for Queue Item:", item)
     queues.update_queue_item(item, "status", "Upload Failed")
+
+# Get User Details
+def get_user_details():
+    try:
+        auth_code = get_auth_code()
+        if not auth_code:
+            print("No Auth Code Found")
+            return None
+
+        url = me_url + auth_code
+        response = requests.get(url)
+        #print("User Details Response:", response.text)
+
+        if response.status_code == 200:
+            user_details = response.json()
+            return user_details
+        else:
+            return False
+        
+    except Exception as e:
+        print("Error retrieving user details:", str(e))
+        return False

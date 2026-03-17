@@ -169,5 +169,5 @@ def queue_handler():
         time.sleep(60)  # Check every minute
 
 # Start the queue handler in a separate thread
-queue_thread = threading.Thread(target=queue_handler, daemon=True)
-queue_thread.start()
+#queue_thread = threading.Thread(target=queue_handler, daemon=True)
+#queue_thread.start()
