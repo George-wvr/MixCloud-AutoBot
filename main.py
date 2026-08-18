@@ -2,7 +2,7 @@
 # Original Author: George Weaver
 # Development commenced 26/12/2025
 #
-# File Last Updated 04/02/2026
+# File Last Updated 18/08/2026
 # By: George Weaver
 #
 # For more information see:
@@ -21,12 +21,15 @@
 import os
 import tkinter as tk
 from tkinter import ttk
+from tkinter import filedialog
 from setup import ensure_folders, get_auth_code
 from APICalls import upload_show
 from utilities import *
 import paths
-from pathlib import Path
 import queues
+import shutil
+from settings_window import SettingsWindow
+import time
 
 # Constants
 
@@ -46,7 +49,7 @@ def app_setup():
         alert.config(text = "Failed to read authorisation code")
     else:
         progress["value"] = 100
-        #root.destroy()
+        root.destroy()
 
 #Setup GUI
 root = tk.Tk()
@@ -90,16 +93,49 @@ def manual_upload():
         if matched_config:
             print(f"Adding {show} to queue with config {matched_config}")
             queues.create_queue_item(show, matched_config)
+            update_queue_display()
             #upload_show(show, matched_config)
         else:
             print(f"No matching config found for {show}, skipping upload.")
 
+def add_files():
+    files = filedialog.askopenfilenames(title="Select Files to Add")
+    if not files:
+        return  # User cancelled
+
+    for file in files:
+        # Copy file to show_path
+        dest = paths.SHOWS_DIR / Path(file).name  # Use Path for cross-platform compatibility
+        shutil.copy2(file, dest)
+        print(f"Copied: {file} -> {dest}")
+
+
+def update_queue_display():
+    # Clear existing items
+    for item in queue_tree.get_children():
+        queue_tree.delete(item)
+
+    # Load queue files
+    queue_files = Path(paths.ACTIVE_QUEUE_DIR).glob("*.txt")
+    for queue_file in queue_files:
+        with open(queue_file, "r") as f:
+            try:
+                queue_item = json.loads(f.read())
+                queue_tree.insert("", "end", values=(
+                    queue_item["file"],
+                    queue_item["config"],
+                    time.strftime('%H:%M:%S', time.gmtime(queue_item["time"])),
+                    queue_item["status"]
+                ))
+            except json.JSONDecodeError:
+                print(f"Error parsing {queue_file}")
+
 # Main Application GUI
 root = tk.Tk()
 root.title("Mixcloud Auto Upload")
-root.geometry("400x600")
+root.geometry("800x600")
 
-#Top Menu
+# Top Menu
 menu = tk.Menu(root)
 root.config(menu=menu)
 filemenu = tk.Menu(menu)
@@ -107,47 +143,49 @@ menu.add_cascade(label='File', menu=filemenu)
 filemenu.add_command(label='Help')
 filemenu.add_separator()
 filemenu.add_command(label='Exit', command=root.quit)
-helpmenu = tk.Menu(menu)
-menu.add_command(label='Settings')
-menu.add_command(label='Account')
+menu.add_command(label='Settings', command=lambda: SettingsWindow(root))
 
-#Top Bar
-top_bar = tk.Frame(root, width=400, height=100, bg="lightgrey")
-top_bar.pack(padx=10, pady=10, fill="x")
-top_bar.pack_propagate(False)
-
-activate_upload_btn = tk.Button(top_bar, text="Activate Automatic Uploads")
-top_bar.grid_columnconfigure(0, weight=1)
-top_bar.grid_columnconfigure(1, weight=1)
-activate_upload_btn.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
-
-
-#Options Button
+# Options Bar
 options_bar = tk.Frame(root, width=400, height=100, bg="lightgrey")
 options_bar.pack(padx=10, pady=10, fill="x")
 options_bar.pack_propagate(False)
 
-config_btn = tk.Button(options_bar, text="Manage Configurations")
-manual_upload_btn = tk.Button(options_bar, text="Upload all files now", command=manual_upload)
-add_files_manually_btn = tk.Button(options_bar, text="Add files manually")
+def create_config():
+    # Logic to open a config form
+    print("Opening config form...")
+
+# Buttons
+add_files_btn = tk.Button(options_bar, text="Add Files", command=add_files)
+upload_all_btn = tk.Button(options_bar, text="Upload All", command=manual_upload)
+config_btn = tk.Button(options_bar, text="Create Configuration Records", command=create_config)
 
 options_bar.grid_columnconfigure(0, weight=1)
 options_bar.grid_columnconfigure(1, weight=1)
 
-config_btn.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
-manual_upload_btn.grid(row=0, column=1, padx=5, pady=5, sticky="ew")
-add_files_manually_btn.grid(row=2, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
+add_files_btn.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+upload_all_btn.grid(row=0, column=1, padx=5, pady=5, sticky="ew")
+config_btn.grid(row=1, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
 
-#Queue
-queue_frame = tk.Frame(root, width=400, height=100, bg="lightgrey")
+# Queue (Treeview)
+queue_frame = tk.Frame(root, width=800, height=300, bg="lightgrey")
 queue_frame.pack(padx=10, pady=10, fill="x")
 queue_frame.pack_propagate(False)
 
 queue_label = tk.Label(queue_frame, text="Upload Queue")
+queue_label.pack(pady=5)
 
-queue_frame.grid_columnconfigure(0, weight=1)
-queue_frame.grid_columnconfigure(1, weight=1)
+# Treeview columns
+columns = ("File", "Config", "Time", "Status")
+queue_tree = ttk.Treeview(queue_frame, columns=columns, show="headings", height=10)
 
-queue_label.grid(row=0, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
+# Configure column headings
+for col in columns:
+    queue_tree.heading(col, text=col)
+    queue_tree.column(col, width=150, anchor="w")
+
+queue_tree.pack(fill="both", expand=True, padx=5, pady=5)
+
+# Load and display the queue on startup
+update_queue_display()
 
 root.mainloop()
